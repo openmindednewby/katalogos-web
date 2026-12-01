@@ -50,7 +50,7 @@
     "@dloizides/api-client-base": "^1.0.0",
     "@dloizides/auth-client": "^4.2.0",
     "@dloizides/auth-web": "^1.36.0",
-    "@dloizides/bff-web-client": "^1.4.0",
+    "@dloizides/bff-web-client": "^1.5.3",
     "@dloizides/content-upload": "^1.0.0",
     "@dloizides/i18n": "^1.1.0",
     "@dloizides/legal-ui": "^1.4.1",
