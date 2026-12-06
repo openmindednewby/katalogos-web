@@ -1,3 +1,5 @@
+import { BffRequestError } from '@dloizides/auth-client';
+
 import { registerSessionExpiryInterceptor } from './sessionExpiry';
 
 const mockEmit = jest.fn();
@@ -81,7 +83,7 @@ describe('registerSessionExpiryInterceptor', () => {
   });
 
   it('on a 401 where the /bff/me probe throws a 5xx server error: keeps the session and does not emit', async () => {
-    mockGetCurrentUser.mockRejectedValue(Object.assign(new Error('BFF request failed (503)'), { status: 503 }));
+    mockGetCurrentUser.mockRejectedValue(new BffRequestError('BFF request failed (503)', 503, null));
     const axios = makeAxios();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- minimal axios stub
     registerSessionExpiryInterceptor(axios as any);
