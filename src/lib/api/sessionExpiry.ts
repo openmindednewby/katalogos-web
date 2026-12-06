@@ -28,8 +28,8 @@ async function isBffSessionDead(): Promise<boolean> {
     const user = await bffAuthClient.getCurrentUser();
     return !isValueDefined(user);
   } catch (err) {
-    logger.warn(LOG_CONTEXT, 'Session probe (/bff/me) failed — treating session as ended', err);
-    return true;
+    logger.warn(LOG_CONTEXT, 'Session probe (/bff/me) failed — session state unknown, keeping it', err);
+    return false;
   }
 }
 

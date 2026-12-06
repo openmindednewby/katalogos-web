@@ -1,3 +1,5 @@
+import { BffRequestError } from '@dloizides/auth-client';
+
 import { registerSessionExpiryInterceptor } from './sessionExpiry';
 
 const mockEmit = jest.fn();
@@ -80,7 +82,22 @@ describe('registerSessionExpiryInterceptor', () => {
     expect(mockEmit).not.toHaveBeenCalled();
   });
 
-  it('on a 401 where the /bff/me probe itself throws: treats the session as ended', async () => {
+  it('on a 401 where the /bff/me probe throws a 5xx server error: keeps the session and does not emit', async () => {
+    mockGetCurrentUser.mockRejectedValue(new BffRequestError('BFF request failed (503)', 503, null));
+    const axios = makeAxios();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- minimal axios stub
+    registerSessionExpiryInterceptor(axios as any);
+
+    const error = { response: { status: 401 }, config: {} };
+    await expect(axios.handler?.(error)).rejects.toBe(error);
+
+    expect(mockGetCurrentUser).toHaveBeenCalledTimes(1);
+    expect(mockClearSession).not.toHaveBeenCalled();
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(mockEmit).not.toHaveBeenCalled();
+  });
+
+  it('on a 401 where the /bff/me probe fails on the network: keeps the session and does not emit', async () => {
     mockGetCurrentUser.mockRejectedValue(new Error('network down'));
     const axios = makeAxios();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- minimal axios stub
@@ -89,8 +106,8 @@ describe('registerSessionExpiryInterceptor', () => {
     const error = { response: { status: 401 }, config: {} };
     await expect(axios.handler?.(error)).rejects.toBe(error);
 
-    expect(mockClearSession).toHaveBeenCalledTimes(1);
-    expect(mockEmit).toHaveBeenCalledWith({ type: 'session-expired' });
+    expect(mockClearSession).not.toHaveBeenCalled();
+    expect(mockEmit).not.toHaveBeenCalled();
   });
 
   it('on a non-401 (500): does NOT probe /bff/me, clear the session, or emit', async () => {
