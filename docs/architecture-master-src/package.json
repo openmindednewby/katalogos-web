@@ -1,0 +1,12 @@
+{
+  "name": "katalogos-architecture-master",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@dloizides/arch-diagram": "^0.1.1"
+  }
+}

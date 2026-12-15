@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Katalogos Docs Index</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1d211e;--mut:#5c645f;--line:#d8dcd6;--acc:#9a4a12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121513;--fg:#e6ebe7;--mut:#9aa69f;--line:#2c332f;--acc:#f0a467;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121513;--fg:#e6ebe7;--mut:#9aa69f;--line:#2c332f;--acc:#f0a467;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:60rem;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:1.6rem;margin:0}p.s{color:var(--mut);margin:.3rem 0 1.5rem}
+h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:.3rem;margin:1.6rem 0 .2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:.8rem}
+@media(max-width:320px){.grid{grid-template-columns:1fr}}
+a{color:var(--acc);font-weight:600}
+.card{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none;font-weight:400}
+a.card:hover,a.card:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:0}
+a.card img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+div.card.nyet{border-style:dashed;background:transparent}.nyet .t b::after{content:" (not yet)";color:var(--mut);font-weight:400}
+.t{padding:12px 14px 14px}.t b{display:block;font-size:16px}.t span{color:var(--mut);font-size:14px;display:block;overflow-wrap:anywhere}
+</style></head><body>
+<main><h1>Katalogos Docs Index</h1>
+<p class="s">Entry point for every Katalogos doc in katalogos-web/docs. Katalogos is the online menu portal on the shared online menu API. Commercial terms and pricing are not kept here.</p>
+<section><h2>Plan documents</h2><div class="grid">
+<a class="card" href="architecture-master.html"><img src="index-thumbs/architecture-master.png" alt="Screenshot of Architecture" loading="lazy" width="1280" height="800"><div class="t"><b>Architecture</b><span>One master diagram of the intended production set-up: production edge, portal, BFFs and online menu API on production, custom domains, shared sign-in on staging, five flows.</span></div></a>
+<a class="card" href="https://sizing.dloizides.com" target="_blank" rel="noopener"><img src="index-thumbs/sizing-tool.png" alt="Screenshot of Sizing tool" loading="lazy" width="1280" height="800"><div class="t"><b>Sizing tool</b><span>The hosting calculator: users, load and resilience to a server shape.</span></div></a>
+<div class="card nyet" aria-label="Deployment plan, not yet written"><div class="t"><b>Deployment plan</b><span>Not yet written here. The manifests live in personalServerNotes/k8s/katalogos, outside this repo.</span></div></div>
+<div class="card nyet" aria-label="Client requirements answered, not yet written"><div class="t"><b>Client requirements answered</b><span>Not yet written. Katalogos is our own product; no client questionnaire exists.</span></div></div>
+<div class="card nyet" aria-label="Implementation plan, not yet written"><div class="t"><b>Implementation plan</b><span>Not yet written here. Task docs sit in docs/Tasks.</span></div></div>
+<div class="card nyet" aria-label="Open decisions, not yet written"><div class="t"><b>Open decisions</b><span>Not yet written. No open decision list exists for this product.</span></div></div>
+<div class="card nyet" aria-label="Scope changes, not yet written"><div class="t"><b>Scope changes</b><span>Not yet written. No scope change log exists.</span></div></div>
+</div></section>
+<section><h2>Design and live</h2><div class="grid">
+<div class="card nyet" aria-label="Mock, not yet made"><div class="t"><b>Mock</b><span>Not yet made. No HTML mock exists in this repo.</span></div></div>
+<a class="card" href="https://katalogos.dloizides.com" target="_blank" rel="noopener"><img src="index-thumbs/live-app.png" alt="Screenshot of Live app" loading="lazy" width="1280" height="800"><div class="t"><b>Live app</b><span>katalogos.dloizides.com, production.</span></div></a>
+</div></section></main></body></html>

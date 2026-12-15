@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="generator" content="@dloizides/arch-diagram 0.1.1">
+<title>Katalogos master architecture</title>
+<style>
+:root{--bg:#f4f2ec;--surface:#fffdf8;--raised:#ffffff;--ink:#1b211f;--muted:#56605b;--line:#d9d5c9;--region:#f7f5ef;--node-line:#9aa39e;--accent:#9a4a12;--accent-soft:#f4e4d6;--focus:#9a4a12;--badge-ink:#ffffff;
+--fA:#2f63a8;--fB:#a85a0c;--fC:#b8323a;--fD:#22797a;--fE:#357a27;
+--mono:"JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace;--sans:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121614;--surface:#181d1b;--raised:#1e2422;--ink:#e5e9e6;--muted:#9ba69f;--line:#2f3734;--region:#161b19;--node-line:#56615c;--accent:#f0a467;--accent-soft:#2a1a0e;--focus:#f0a467;--badge-ink:#121614;
+--fA:#7fb0f0;--fB:#f0a356;--fC:#f08080;--fD:#5cc8c8;--fE:#86cc74}}
+:root[data-theme="dark"]{--bg:#121614;--surface:#181d1b;--raised:#1e2422;--ink:#e5e9e6;--muted:#9ba69f;--line:#2f3734;--region:#161b19;--node-line:#56615c;--accent:#f0a467;--accent-soft:#2a1a0e;--focus:#f0a467;--badge-ink:#121614;
+--fA:#7fb0f0;--fB:#f0a356;--fC:#f08080;--fD:#5cc8c8;--fE:#86cc74}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1288px;margin:0 auto;padding:24px 16px 48px}
+.kicker{font:600 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h1{font-size:clamp(24px,4.5vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px}
+.lede{max-width:72ch;color:var(--muted);margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--raised);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}
+.chip b{font:700 12px/1 var(--mono);color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--accent-soft)}
+.chip:hover{border-color:var(--node-line)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:22px;background:var(--raised);color:var(--ink);font:600 14px/1 var(--sans);cursor:pointer}
+.switch .track{width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--raised);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+.switch[aria-checked="true"] .track{background:var(--accent)}
+.switch[aria-checked="true"] .track::after{transform:translateX(16px)}
+.zoom{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.zoom button{min-width:48px;min-height:44px;border:0;background:var(--raised);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
+.zoom button+button{border-left:1px solid var(--line)}
+.hint{font-size:13px;color:var(--muted)}
+.frame{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 40px);cursor:grab;touch-action:pan-x pan-y}
+.frame.dragging{cursor:grabbing}
+#map{display:block}
+#map .region rect{fill:var(--region);stroke:var(--line);stroke-width:1.5}
+#map .region.later rect{stroke-dasharray:6 5;stroke:var(--node-line)}
+#map .region text{font:600 11px/1 var(--mono);letter-spacing:.04em;fill:var(--muted);text-transform:uppercase}
+#map .node rect{fill:var(--raised);stroke:var(--node-line);stroke-width:1.2}
+#map .node.later rect{stroke-dasharray:5 4}
+#map .node{transition:opacity .2s}
+#map .nt{font:600 13px/1 var(--sans);fill:var(--ink)}
+#map .ns{font:400 11.5px/1 var(--sans);fill:var(--muted)}
+#map .fp{fill:none;stroke-width:2;stroke-linejoin:round}
+#map .pulse{fill:none;stroke:var(--raised);stroke-width:1;opacity:0}
+#map [data-f]{transition:opacity .2s}
+#map .badge text{font:700 9.5px/1 var(--mono);fill:var(--badge-ink);text-anchor:middle}
+#map.anim .fp.dashed,#map.anim .pulse{animation:run var(--D) linear infinite}
+#map.anim .pulse{opacity:.9}
+@keyframes run{to{stroke-dashoffset:var(--L)}}
+#map[data-only="A"] [data-f]:not([data-f="A"]){opacity:.07;animation:none}#map[data-only="A"] [data-f]:not([data-f="A"]) *{animation:none}#map[data-only="A"] .node:not([data-in~="A"]){opacity:.35}
+#map[data-only="B"] [data-f]:not([data-f="B"]){opacity:.07;animation:none}#map[data-only="B"] [data-f]:not([data-f="B"]) *{animation:none}#map[data-only="B"] .node:not([data-in~="B"]){opacity:.35}
+#map[data-only="C"] [data-f]:not([data-f="C"]){opacity:.07;animation:none}#map[data-only="C"] [data-f]:not([data-f="C"]) *{animation:none}#map[data-only="C"] .node:not([data-in~="C"]){opacity:.35}
+#map[data-only="D"] [data-f]:not([data-f="D"]){opacity:.07;animation:none}#map[data-only="D"] [data-f]:not([data-f="D"]) *{animation:none}#map[data-only="D"] .node:not([data-in~="D"]){opacity:.35}
+#map[data-only="E"] [data-f]:not([data-f="E"]){opacity:.07;animation:none}#map[data-only="E"] [data-f]:not([data-f="E"]) *{animation:none}#map[data-only="E"] .node:not([data-in~="E"]){opacity:.35}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.card[hidden]{display:none}
+.card h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 8px}
+.key{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;color:var(--badge-ink);font:700 12px/1 var(--mono)}
+.card ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.card li{display:grid;grid-template-columns:34px 1fr;gap:6px}
+.sn{font:700 12px/1.6 var(--mono);color:var(--muted)}
+.foot{margin-top:20px;font-size:13px;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kicker">DOCS-INDEX-3 · master diagram</p>
+<h1>Katalogos menus: every region, service and flow</h1>
+<p class="lede">The intended production set-up, as decided in D-STGMEM-2 &quot;One instance of each app, on prod OR staging&quot;: katalogos-web, bff-katalogos, the loopback-only bff-katalogos-admin and the shared onlinemenu-api run on the production k3s cluster, with tenant-api and the shared saas-db beside them. The shared Keycloak runs on staging and is reached through a selector-less production proxy over WireGuard. Pick a flow to see only its arrows. Sources: personalServerNotes/k8s/katalogos manifests, personalServerNotes/docs/hosting-topology.md, release.lock.json.</p>
+<div class="controls" role="group" aria-label="Show one flow">
+<button type="button" class="chip" data-pick="all" aria-pressed="true" data-testid="flow-all">All flows</button>
+<button type="button" class="chip" data-pick="A" aria-pressed="false" data-testid="flow-A"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--fA)" stroke-width="3" /></svg><b>A</b>Owner signs in and edits a menu</button>
+<button type="button" class="chip" data-pick="B" aria-pressed="false" data-testid="flow-B"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--fB)" stroke-width="3" stroke-dasharray="2 4"/></svg><b>B</b>Guest opens a menu</button>
+<button type="button" class="chip" data-pick="C" aria-pressed="false" data-testid="flow-C"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--fC)" stroke-width="3" stroke-dasharray="12 4 2 4"/></svg><b>C</b>Custom domain</button>
+<button type="button" class="chip" data-pick="D" aria-pressed="false" data-testid="flow-D"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--fD)" stroke-width="3" stroke-dasharray="8 5"/></svg><b>D</b>Platform admin and direct API</button>
+<button type="button" class="chip" data-pick="E" aria-pressed="false" data-testid="flow-E"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--fE)" stroke-width="3" stroke-dasharray="14 3 3 3 3 3"/></svg><b>E</b>Release</button>
+</div>
+<div class="tools">
+<button type="button" class="switch" role="switch" aria-checked="true" id="anim" data-testid="anim-switch"><span class="track" aria-hidden="true"></span>Arrow animation</button>
+<span class="hint" id="hint">Drag or scroll inside the frame to pan.</span>
+<span class="zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="fit" aria-label="Fit to width">Fit</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button></span>
+</div>
+<div class="frame" id="frame">
+<svg id="map" class="anim" viewBox="0 0 1240 912" width="1240" height="912" role="img" aria-labelledby="map-title" data-arch-diagram="0.1.1">
+<title id="map-title">Katalogos architecture: production edge, production workloads, shared services and five numbered flows</title>
+<defs><marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--fA)"/></marker><marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--fB)"/></marker><marker id="mC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--fC)"/></marker><marker id="mD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--fD)"/></marker><marker id="mE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--fE)"/></marker></defs>
+<g class="region"><rect x="4" y="36" width="152" height="560" rx="10"/><text x="16" y="55">People and apps</text></g>
+<g class="region"><rect x="172" y="36" width="176" height="560" rx="10"/><text x="184" y="55">Production edge</text></g>
+<g class="region"><rect x="364" y="36" width="576" height="560" rx="10"/><text x="376" y="55">Production k3s cluster · katalogos workloads (D-STGMEM-2)</text></g>
+<g class="region"><rect x="964" y="36" width="272" height="560" rx="10"/><text x="976" y="55">Shared and outside services</text></g>
+<g class="region"><rect x="4" y="620" width="344" height="288" rx="10"/><text x="16" y="639">Build and release</text></g>
+<g class="region later"><rect x="364" y="620" width="872" height="288" rx="10"/><text x="376" y="639">Not yet built or not written down</text></g>
+<g class="node" data-in="B"><rect x="24" y="72" width="124" height="64" rx="16"/><text class="nt" x="34" y="93">Guest</text><text class="ns" x="34" y="109">opens a menu link</text><text class="ns" x="34" y="124">or a custom domain</text></g>
+<g class="node" data-in="A"><rect x="24" y="192" width="124" height="64" rx="16"/><text class="nt" x="34" y="213">Menu owner</text><text class="ns" x="34" y="229">signs in, edits</text><text class="ns" x="34" y="244">menus</text></g>
+<g class="node" data-in="D"><rect x="24" y="312" width="124" height="64" rx="16"/><text class="nt" x="34" y="333">API client</text><text class="ns" x="34" y="349">calls katalogos-api</text><text class="ns" x="34" y="364">with a token</text></g>
+<g class="node" data-in="D E"><rect x="24" y="432" width="124" height="64" rx="16"/><text class="nt" x="34" y="453">Platform operator</text><text class="ns" x="34" y="469">admin over an SSH</text><text class="ns" x="34" y="484">tunnel, deploys</text></g>
+<g class="node" data-in="A B C D"><rect x="188" y="88" width="144" height="80" rx="6"/><text class="nt" x="198" y="109">Traefik + TLS</text><text class="ns" x="198" y="125">katalogos.dloizides,</text><text class="ns" x="198" y="140">katalogos-api,</text><text class="ns" x="198" y="155">custom domains</text></g>
+<g class="node" data-in="A D"><rect x="188" y="248" width="144" height="64" rx="6"/><text class="nt" x="198" y="269">Prod proxy</text><text class="ns" x="198" y="285">selector-less Service</text><text class="ns" x="198" y="300">to staging</text></g>
+<g class="node" data-in="D"><rect x="188" y="408" width="144" height="64" rx="6"/><text class="nt" x="198" y="429">Admin host</text><text class="ns" x="198" y="445">loopback-only</text><text class="ns" x="198" y="460">ipAllowList</text></g>
+<g class="node" data-in="A B E"><rect x="384" y="72" width="152" height="64" rx="6"/><text class="nt" x="394" y="93">katalogos-web</text><text class="ns" x="394" y="109">Expo web SPA</text><text class="ns" x="394" y="124">served by nginx</text></g>
+<g class="node" data-in="A B"><rect x="384" y="184" width="152" height="64" rx="6"/><text class="nt" x="394" y="205">bff-katalogos</text><text class="ns" x="394" y="221">cookie session,</text><text class="ns" x="394" y="236">proxies / and API</text></g>
+<g class="node" data-in="D"><rect x="384" y="296" width="152" height="64" rx="6"/><text class="nt" x="394" y="317">bff-katalogos-admin</text><text class="ns" x="394" y="333">same SPA,</text><text class="ns" x="394" y="348">platform realm</text></g>
+<g class="node" data-in="A"><rect x="384" y="408" width="152" height="64" rx="6"/><text class="nt" x="394" y="429">Redis</text><text class="ns" x="394" y="445">BFF token vault</text></g>
+<g class="node" data-in="A B C D"><rect x="584" y="72" width="160" height="136" rx="6"/><text class="nt" x="594" y="93">onlinemenu-api</text><text class="ns" x="594" y="109">.NET API, shared:</text><text class="ns" x="594" y="124">menus, items,</text><text class="ns" x="594" y="139">custom domains</text></g>
+<g class="node" data-in="A D"><rect x="584" y="248" width="160" height="64" rx="6"/><text class="nt" x="594" y="269">tenant-api</text><text class="ns" x="594" y="285">tenants, users,</text><text class="ns" x="594" y="300">passkeys</text></g>
+<g class="node" data-in="C"><rect x="584" y="352" width="160" height="64" rx="6"/><text class="nt" x="594" y="373">Per-host Ingress</text><text class="ns" x="594" y="389">made by the API,</text><text class="ns" x="594" y="404">namespace-scoped RBAC</text></g>
+<g class="node" data-in="A E"><rect x="788" y="72" width="136" height="64" rx="6"/><text class="nt" x="798" y="93">saas-db</text><text class="ns" x="798" y="109">shared Postgres,</text><text class="ns" x="798" y="124">onlinemenu schema</text></g>
+<g class="node" data-in="A"><rect x="788" y="200" width="136" height="64" rx="6"/><text class="nt" x="798" y="221">BFF client secrets</text><text class="ns" x="798" y="237">k8s Secrets</text></g>
+<g class="node" data-in="A"><rect x="984" y="88" width="232" height="64" rx="6"/><text class="nt" x="994" y="109">Keycloak</text><text class="ns" x="994" y="125">shared sign-in, on staging</text><text class="ns" x="994" y="140">behind the prod proxy</text></g>
+<g class="node" data-in="C"><rect x="984" y="344" width="232" height="64" rx="6"/><text class="nt" x="994" y="365">Let's Encrypt</text><text class="ns" x="994" y="381">HTTP-01 cert</text><text class="ns" x="994" y="396">per host</text></g>
+<g class="node" data-in="E"><rect x="24" y="672" width="128" height="64" rx="6"/><text class="nt" x="34" y="693">katalogos-web repo</text><text class="ns" x="34" y="709">GitHub, public,</text><text class="ns" x="34" y="724">push to main</text></g>
+<g class="node" data-in="E"><rect x="196" y="672" width="136" height="64" rx="6"/><text class="nt" x="206" y="693">Deploy box</text><text class="ns" x="206" y="709">manage.sh builds</text><text class="ns" x="206" y="724">the images</text></g>
+<g class="node" data-in="E"><rect x="24" y="776" width="128" height="64" rx="6"/><text class="nt" x="34" y="797">Image registry</text><text class="ns" x="34" y="813">digest-pinned</text><text class="ns" x="34" y="828">images</text></g>
+<g class="node" data-in="E"><rect x="196" y="776" width="136" height="64" rx="6"/><text class="nt" x="206" y="797">release.lock.json</text><text class="ns" x="206" y="813">what runs,</text><text class="ns" x="206" y="828">redeploy from lock</text></g>
+<g class="node later" data-in="E"><rect x="384" y="672" width="200" height="64" rx="6"/><text class="nt" x="394" y="693">Second node, failover</text><text class="ns" x="394" y="709">not written down</text></g>
+<g class="node later" data-in="E"><rect x="624" y="672" width="200" height="64" rx="6"/><text class="nt" x="634" y="693">Database backup plan</text><text class="ns" x="634" y="709">not written down</text><text class="ns" x="634" y="724">for this product</text></g>
+<g data-f="E"><path class="fp dashed" d="M196,720 L174,720 Q168,720 168,726 L168,786 Q168,792 162,792 L152,792" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E2 Deploy box to Image registry: Builds and pushes images by digest</title></path></g>
+<g data-f="A"><path class="fp" d="M128,192 L128,158 Q128,152 134,152 L188,152" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A1 Menu owner to Traefik + TLS: Opens katalogos.dloizides.com</title></path><path class="pulse" d="M128,192 L128,158 Q128,152 134,152 L188,152" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="D"><path class="fp dashed" d="M332,144 L584,144" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D6 Traefik + TLS to onlinemenu-api: Routes to onlinemenu-api</title></path></g>
+<g data-f="A"><path class="fp" d="M384,232 L318,232 Q312,232 312,238 L312,248" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A4 bff-katalogos to Prod proxy: Sign-in request to the shared Keycloak</title></path><path class="pulse" d="M384,232 L318,232 Q312,232 312,238 L312,248" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="A"><path class="fp" d="M744,112 L788,112" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A10 onlinemenu-api to saas-db: Reads and writes menus</title></path><path class="pulse" d="M744,112 L788,112" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="C"><path class="fp dashed" d="M600,208 L600,234 Q600,240 594,240 L582,240 Q576,240 576,246 L576,330 Q576,336 582,336 L594,336 Q600,336 600,342 L600,352" stroke="var(--fC)" stroke-dasharray="12 4 2 4" style="--L:-22px;--D:0.61s" marker-end="url(#mC)"><title>C1 onlinemenu-api to Per-host Ingress: Creates the Ingress once the domain is verified</title></path></g>
+<g data-f="E"><path class="fp dashed" d="M136,776 L136,750 Q136,744 142,744 L154,744 Q160,744 160,738 L160,182 Q160,176 166,176 L394,176 Q400,176 400,170 L400,136" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E5 Image registry to katalogos-web: Production pulls the pinned digest</title></path></g>
+<g data-f="C"><path class="fp dashed" d="M584,368 L382,368 Q376,368 376,362 L376,198 Q376,192 370,192 L318,192 Q312,192 312,186 L312,168" stroke="var(--fC)" stroke-dasharray="12 4 2 4" style="--L:-22px;--D:0.61s" marker-end="url(#mC)"><title>C2 Per-host Ingress to Traefik + TLS: Routes the custom host to bff-katalogos</title></path></g>
+<g data-f="D"><path class="fp dashed" d="M312,408 L312,350 Q312,344 318,344 L384,344" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D2 Admin host to bff-katalogos-admin: Only loopback traffic is let in</title></path></g>
+<g data-f="A"><path class="fp" d="M332,264 L554,264 Q560,264 560,258 L560,222 Q560,216 566,216 L770,216 Q776,216 776,210 L776,174 Q776,168 782,168 L994,168 Q1000,168 1000,162 L1000,152" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A5 Prod proxy to Keycloak: WireGuard hop to staging</title></path><path class="pulse" d="M332,264 L554,264 Q560,264 560,258 L560,222 Q560,216 566,216 L770,216 Q776,216 776,210 L776,174 Q776,168 782,168 L994,168 Q1000,168 1000,162 L1000,152" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="D"><path class="fp dashed" d="M384,328 L318,328 Q312,328 312,322 L312,312" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D3 bff-katalogos-admin to Prod proxy: Signs in on the platform realm</title></path></g>
+<g data-f="A"><path class="fp" d="M448,184 L448,136" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A3 bff-katalogos to katalogos-web: Serves the SPA from nginx</title></path><path class="pulse" d="M448,184 L448,136" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="E"><path class="fp dashed" d="M520,136 L520,170 Q520,176 526,176 L538,176 Q544,176 544,182 L544,610 Q544,616 550,616 L610,616 Q616,616 616,622 L616,650 Q616,656 610,656 L574,656 Q568,656 568,662 L568,672" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E6 katalogos-web to Second node, failover: One node today</title></path></g>
+<g data-f="B"><path class="fp dashed" d="M536,200 L564,200 Q568,200 568,196 L568,196 Q568,192 572,192 L584,192" stroke="var(--fB)" stroke-dasharray="2 4" style="--L:-6px;--D:0.17s" marker-end="url(#mB)"><title>B4 bff-katalogos to onlinemenu-api: Reads the published menu</title></path></g>
+<g data-f="A"><path class="fp" d="M520,184 L520,174 Q520,168 526,168 L584,168" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A9 bff-katalogos to onlinemenu-api: Menu calls with the user token</title></path><path class="pulse" d="M520,184 L520,174 Q520,168 526,168 L584,168" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="E"><path class="fp dashed" d="M152,704 L196,704" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E1 katalogos-web repo to Deploy box: Main is the source</title></path></g>
+<g data-f="E"><path class="fp dashed" d="M808,136 L808,146 Q808,152 802,152 L766,152 Q760,152 760,158 L760,672" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E7 saas-db to Database backup plan: No backup plan written for this product</title></path></g>
+<g data-f="B"><path class="fp dashed" d="M296,168 L296,202 Q296,208 302,208 L384,208" stroke="var(--fB)" stroke-dasharray="2 4" style="--L:-6px;--D:0.17s" marker-end="url(#mB)"><title>B2 Traefik + TLS to bff-katalogos: Host-routed passthrough to the BFF</title></path></g>
+<g data-f="C"><path class="fp dashed" d="M332,104 L370,104 Q376,104 376,98 L376,70 Q376,64 382,64 L962,64 Q968,64 968,70 L968,354 Q968,360 974,360 L984,360" stroke="var(--fC)" stroke-dasharray="12 4 2 4" style="--L:-22px;--D:0.61s" marker-end="url(#mC)"><title>C3 Traefik + TLS to Let's Encrypt: cert-manager issues the host certificate</title></path></g>
+<g data-f="B"><path class="fp dashed" d="M432,184 L432,136" stroke="var(--fB)" stroke-dasharray="2 4" style="--L:-6px;--D:0.17s" marker-end="url(#mB)"><title>B3 bff-katalogos to katalogos-web: The SPA resolves the menu from the host</title></path></g>
+<g data-f="D"><path class="fp dashed" d="M148,448 L188,448" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D1 Platform operator to Admin host: SSH tunnel to the admin host</title></path></g>
+<g data-f="E"><path class="fp dashed" d="M148,480 L210,480 Q216,480 216,486 L216,672" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E4 Platform operator to Deploy box: deploy-from-box.sh &lt;service&gt;</title></path></g>
+<g data-f="A"><path class="fp" d="M520,248 L520,274 Q520,280 526,280 L584,280" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A8 bff-katalogos to tenant-api: Passkey credential store</title></path><path class="pulse" d="M520,248 L520,274 Q520,280 526,280 L584,280" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="A"><path class="fp" d="M536,232 L788,232" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A7 bff-katalogos to BFF client secrets: Reads its client secret</title></path><path class="pulse" d="M536,232 L788,232" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="B"><path class="fp dashed" d="M148,104 L188,104" stroke="var(--fB)" stroke-dasharray="2 4" style="--L:-6px;--D:0.17s" marker-end="url(#mB)"><title>B1 Guest to Traefik + TLS: Menu link or a verified custom domain</title></path></g>
+<g data-f="D"><path class="fp dashed" d="M536,312 L554,312 Q560,312 560,306 L560,302 Q560,296 566,296 L584,296" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D4 bff-katalogos-admin to tenant-api: Tenant admin calls</title></path></g>
+<g data-f="A"><path class="fp" d="M400,248 L400,282 Q400,288 394,288 L366,288 Q360,288 360,294 L360,386 Q360,392 366,392 L394,392 Q400,392 400,398 L400,408" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A6 bff-katalogos to Redis: Tokens stay server-side</title></path><path class="pulse" d="M400,248 L400,282 Q400,288 394,288 L366,288 Q360,288 360,294 L360,386 Q360,392 366,392 L394,392 Q400,392 400,398 L400,408" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="D"><path class="fp dashed" d="M148,328 L170,328 Q176,328 176,322 L176,198 Q176,192 182,192 L202,192 Q208,192 208,186 L208,168" stroke="var(--fD)" stroke-dasharray="8 5" style="--L:-13px;--D:0.36s" marker-end="url(#mD)"><title>D5 API client to Traefik + TLS: Calls katalogos-api.dloizides.com</title></path></g>
+<g data-f="A"><path class="fp" d="M332,128 L370,128 Q376,128 376,134 L376,162 Q376,168 382,168 L394,168 Q400,168 400,174 L400,184" stroke="var(--fA)" style="--L:-24px;--D:0.67s" marker-end="url(#mA)"><title>A2 Traefik + TLS to bff-katalogos: Every / request goes to the BFF</title></path><path class="pulse" d="M332,128 L370,128 Q376,128 376,134 L376,162 Q376,168 382,168 L394,168 Q400,168 400,174 L400,184" stroke-dasharray="3 21" style="--L:-24px;--D:0.6s"/></g>
+<g data-f="E"><path class="fp dashed" d="M216,736 L216,776" stroke="var(--fE)" stroke-dasharray="14 3 3 3 3 3" style="--L:-29px;--D:0.81s" marker-end="url(#mE)"><title>E3 Deploy box to release.lock.json: Records what runs</title></path></g>
+<g class="badge" data-f="E"><title>E2: Builds and pushes images by digest</title><rect x="161" y="744" width="14" height="24" rx="7" fill="var(--fE)"/><text x="168" y="754">E</text><text x="168" y="764">2</text></g>
+<g class="badge" data-f="A"><title>A1: Opens katalogos.dloizides.com</title><rect x="144" y="145" width="24" height="14" rx="7" fill="var(--fA)"/><text x="156" y="155.5">A1</text></g>
+<g class="badge" data-f="D"><title>D6: Routes to onlinemenu-api</title><rect x="452" y="137" width="24" height="14" rx="7" fill="var(--fD)"/><text x="464" y="147.5">D6</text></g>
+<g class="badge" data-f="A"><title>A4: Sign-in request to the shared Keycloak</title><rect x="336" y="225" width="24" height="14" rx="7" fill="var(--fA)"/><text x="348" y="235.5">A4</text></g>
+<g class="badge" data-f="A"><title>A10: Reads and writes menus</title><rect x="756" y="105" width="24" height="14" rx="7" fill="var(--fA)"/><text x="768" y="115.5">A10</text></g>
+<g class="badge" data-f="C"><title>C1: Creates the Ingress once the domain is verified</title><rect x="569" y="252" width="14" height="24" rx="7" fill="var(--fC)"/><text x="576" y="262">C</text><text x="576" y="272">1</text></g>
+<g class="badge" data-f="E"><title>E5: Production pulls the pinned digest</title><rect x="268" y="169" width="24" height="14" rx="7" fill="var(--fE)"/><text x="280" y="179.5">E5</text></g>
+<g class="badge" data-f="C"><title>C2: Routes the custom host to bff-katalogos</title><rect x="468" y="361" width="24" height="14" rx="7" fill="var(--fC)"/><text x="480" y="371.5">C2</text></g>
+<g class="badge" data-f="D"><title>D2: Only loopback traffic is let in</title><rect x="361" y="332" width="14" height="24" rx="7" fill="var(--fD)"/><text x="368" y="342">D</text><text x="368" y="352">2</text></g>
+<g class="badge" data-f="A"><title>A5: WireGuard hop to staging</title><rect x="656" y="209" width="24" height="14" rx="7" fill="var(--fA)"/><text x="668" y="219.5">A5</text></g>
+<g class="badge" data-f="D"><title>D3: Signs in on the platform realm</title><rect x="332" y="321" width="24" height="14" rx="7" fill="var(--fD)"/><text x="344" y="331.5">D3</text></g>
+<g class="badge" data-f="A"><title>A3: Serves the SPA from nginx</title><rect x="436" y="153" width="24" height="14" rx="7" fill="var(--fA)"/><text x="448" y="163.5">A3</text></g>
+<g class="badge" data-f="E"><title>E6: One node today</title><rect x="537" y="384" width="14" height="24" rx="7" fill="var(--fE)"/><text x="544" y="394">E</text><text x="544" y="404">6</text></g>
+<g class="badge" data-f="B"><title>B4: Reads the published menu</title><rect x="553" y="188" width="14" height="24" rx="7" fill="var(--fB)"/><text x="560" y="198">B</text><text x="560" y="208">4</text></g>
+<g class="badge" data-f="A"><title>A9: Menu calls with the user token</title><rect x="540" y="161" width="24" height="14" rx="7" fill="var(--fA)"/><text x="552" y="171.5">A9</text></g>
+<g class="badge" data-f="E"><title>E1: Main is the source</title><rect x="164" y="697" width="24" height="14" rx="7" fill="var(--fE)"/><text x="176" y="707.5">E1</text></g>
+<g class="badge" data-f="E"><title>E7: No backup plan written for this product</title><rect x="753" y="400" width="14" height="24" rx="7" fill="var(--fE)"/><text x="760" y="410">E</text><text x="760" y="420">7</text></g>
+<g class="badge" data-f="B"><title>B2: Host-routed passthrough to the BFF</title><rect x="328" y="201" width="24" height="14" rx="7" fill="var(--fB)"/><text x="340" y="211.5">B2</text></g>
+<g class="badge" data-f="C"><title>C3: cert-manager issues the host certificate</title><rect x="961" y="200" width="14" height="24" rx="7" fill="var(--fC)"/><text x="968" y="210">C</text><text x="968" y="220">3</text></g>
+<g class="badge" data-f="B"><title>B3: The SPA resolves the menu from the host</title><rect x="420" y="169" width="24" height="14" rx="7" fill="var(--fB)"/><text x="432" y="179.5">B3</text></g>
+<g class="badge" data-f="D"><title>D1: SSH tunnel to the admin host</title><rect x="165" y="436" width="14" height="24" rx="7" fill="var(--fD)"/><text x="172" y="446">D</text><text x="172" y="456">1</text></g>
+<g class="badge" data-f="E"><title>E4: deploy-from-box.sh &lt;service&gt;</title><rect x="209" y="564" width="14" height="24" rx="7" fill="var(--fE)"/><text x="216" y="574">E</text><text x="216" y="584">4</text></g>
+<g class="badge" data-f="A"><title>A8: Passkey credential store</title><rect x="553" y="268" width="14" height="24" rx="7" fill="var(--fA)"/><text x="560" y="278">A</text><text x="560" y="288">8</text></g>
+<g class="badge" data-f="A"><title>A7: Reads its client secret</title><rect x="648" y="225" width="24" height="14" rx="7" fill="var(--fA)"/><text x="660" y="235.5">A7</text></g>
+<g class="badge" data-f="B"><title>B1: Menu link or a verified custom domain</title><rect x="156" y="97" width="24" height="14" rx="7" fill="var(--fB)"/><text x="168" y="107.5">B1</text></g>
+<g class="badge" data-f="D"><title>D4: Tenant admin calls</title><rect x="548" y="297" width="24" height="14" rx="7" fill="var(--fD)"/><text x="560" y="307.5">D4</text></g>
+<g class="badge" data-f="A"><title>A6: Tokens stay server-side</title><rect x="353" y="360" width="14" height="24" rx="7" fill="var(--fA)"/><text x="360" y="370">A</text><text x="360" y="380">6</text></g>
+<g class="badge" data-f="D"><title>D5: Calls katalogos-api.dloizides.com</title><rect x="169" y="248" width="14" height="24" rx="7" fill="var(--fD)"/><text x="176" y="258">D</text><text x="176" y="268">5</text></g>
+<g class="badge" data-f="A"><title>A2: Every / request goes to the BFF</title><rect x="344" y="121" width="24" height="14" rx="7" fill="var(--fA)"/><text x="356" y="131.5">A2</text></g>
+<g class="badge" data-f="E"><title>E3: Records what runs</title><rect x="209" y="744" width="14" height="24" rx="7" fill="var(--fE)"/><text x="216" y="754">E</text><text x="216" y="764">3</text></g>
+</svg>
+</div>
+<div class="cards">
+<section class="card" data-card="A"><h3><span class="key" style="background:var(--fA)">A</span>Owner signs in and edits a menu</h3><ol><li><span class="sn">A1</span><span><strong>Menu owner → Traefik + TLS</strong> Opens katalogos.dloizides.com</span></li><li><span class="sn">A2</span><span><strong>Traefik + TLS → bff-katalogos</strong> Every / request goes to the BFF</span></li><li><span class="sn">A3</span><span><strong>bff-katalogos → katalogos-web</strong> Serves the SPA from nginx</span></li><li><span class="sn">A4</span><span><strong>bff-katalogos → Prod proxy</strong> Sign-in request to the shared Keycloak</span></li><li><span class="sn">A5</span><span><strong>Prod proxy → Keycloak</strong> WireGuard hop to staging</span></li><li><span class="sn">A6</span><span><strong>bff-katalogos → Redis</strong> Tokens stay server-side</span></li><li><span class="sn">A7</span><span><strong>bff-katalogos → BFF client secrets</strong> Reads its client secret</span></li><li><span class="sn">A8</span><span><strong>bff-katalogos → tenant-api</strong> Passkey credential store</span></li><li><span class="sn">A9</span><span><strong>bff-katalogos → onlinemenu-api</strong> Menu calls with the user token</span></li><li><span class="sn">A10</span><span><strong>onlinemenu-api → saas-db</strong> Reads and writes menus</span></li></ol></section>
+<section class="card" data-card="B"><h3><span class="key" style="background:var(--fB)">B</span>Guest opens a menu</h3><ol><li><span class="sn">B1</span><span><strong>Guest → Traefik + TLS</strong> Menu link or a verified custom domain</span></li><li><span class="sn">B2</span><span><strong>Traefik + TLS → bff-katalogos</strong> Host-routed passthrough to the BFF</span></li><li><span class="sn">B3</span><span><strong>bff-katalogos → katalogos-web</strong> The SPA resolves the menu from the host</span></li><li><span class="sn">B4</span><span><strong>bff-katalogos → onlinemenu-api</strong> Reads the published menu</span></li></ol></section>
+<section class="card" data-card="C"><h3><span class="key" style="background:var(--fC)">C</span>Custom domain</h3><ol><li><span class="sn">C1</span><span><strong>onlinemenu-api → Per-host Ingress</strong> Creates the Ingress once the domain is verified</span></li><li><span class="sn">C2</span><span><strong>Per-host Ingress → Traefik + TLS</strong> Routes the custom host to bff-katalogos</span></li><li><span class="sn">C3</span><span><strong>Traefik + TLS → Let's Encrypt</strong> cert-manager issues the host certificate</span></li></ol></section>
+<section class="card" data-card="D"><h3><span class="key" style="background:var(--fD)">D</span>Platform admin and direct API</h3><ol><li><span class="sn">D1</span><span><strong>Platform operator → Admin host</strong> SSH tunnel to the admin host</span></li><li><span class="sn">D2</span><span><strong>Admin host → bff-katalogos-admin</strong> Only loopback traffic is let in</span></li><li><span class="sn">D3</span><span><strong>bff-katalogos-admin → Prod proxy</strong> Signs in on the platform realm</span></li><li><span class="sn">D4</span><span><strong>bff-katalogos-admin → tenant-api</strong> Tenant admin calls</span></li><li><span class="sn">D5</span><span><strong>API client → Traefik + TLS</strong> Calls katalogos-api.dloizides.com</span></li><li><span class="sn">D6</span><span><strong>Traefik + TLS → onlinemenu-api</strong> Routes to onlinemenu-api</span></li></ol></section>
+<section class="card" data-card="E"><h3><span class="key" style="background:var(--fE)">E</span>Release</h3><ol><li><span class="sn">E1</span><span><strong>katalogos-web repo → Deploy box</strong> Main is the source</span></li><li><span class="sn">E2</span><span><strong>Deploy box → Image registry</strong> Builds and pushes images by digest</span></li><li><span class="sn">E3</span><span><strong>Deploy box → release.lock.json</strong> Records what runs</span></li><li><span class="sn">E4</span><span><strong>Platform operator → Deploy box</strong> deploy-from-box.sh &lt;service&gt;</span></li><li><span class="sn">E5</span><span><strong>Image registry → katalogos-web</strong> Production pulls the pinned digest</span></li><li><span class="sn">E6</span><span><strong>katalogos-web → Second node, failover</strong> One node today</span></li><li><span class="sn">E7</span><span><strong>saas-db → Database backup plan</strong> No backup plan written for this product</span></li></ol></section>
+</div>
+<p class="foot">Dashed boxes are not written down yet: a second node for failover and a database backup plan for this product.</p>
+</div>
+<script>
+(function () {
+  var map = document.getElementById('map'), frame = document.getElementById('frame');
+  var picks = document.querySelectorAll('[data-pick]'), cards = document.querySelectorAll('[data-card]');
+  function show(id) {
+    if (id === 'all') map.removeAttribute('data-only'); else map.setAttribute('data-only', id);
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === id)); });
+    cards.forEach(function (c) { c.hidden = id !== 'all' && c.getAttribute('data-card') !== id; });
+  }
+  picks.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-pick');
+      show(id !== 'all' && map.getAttribute('data-only') === id ? 'all' : id);
+    });
+  });
+  var sw = document.getElementById('anim');
+  function store(v) { try { localStorage.setItem('katalogos-master-anim', v); } catch (e) {} }
+  function stored() { try { return localStorage.getItem('katalogos-master-anim'); } catch (e) { return null; } }
+  function setAnim(on) { sw.setAttribute('aria-checked', String(on)); map.classList.toggle('anim', on); }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saved = stored();
+  setAnim(saved ? saved === 'on' : !reduce);
+  sw.addEventListener('click', function () { var on = sw.getAttribute('aria-checked') !== 'true'; setAnim(on); store(on ? 'on' : 'off'); });
+  var W = 1240, H = 912, scale = 1;
+  function apply() { map.setAttribute('width', Math.round(W * scale)); map.setAttribute('height', Math.round(H * scale)); }
+  function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
+  function initial() { var f = fit(); scale = f < 0.6 ? 0.7 : f; apply(); }
+  document.querySelectorAll('[data-zoom]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var z = b.getAttribute('data-zoom');
+      scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8)));
+      apply();
+    });
+  });
+  var drag = null;
+  frame.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.target.closest('button')) return;
+    drag = { x: e.clientX, y: e.clientY, l: frame.scrollLeft, t: frame.scrollTop }; frame.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', function (e) { if (!drag) return; frame.scrollLeft = drag.l - (e.clientX - drag.x); frame.scrollTop = drag.t - (e.clientY - drag.y); });
+  window.addEventListener('pointerup', function () { drag = null; frame.classList.remove('dragging'); });
+  initial();
+})();
+</script>
+</body>
+</html>
