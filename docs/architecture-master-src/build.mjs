@@ -1,3 +1,4 @@
+import console from 'node:console';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { writeHtml } from '@dloizides/arch-diagram/node';
